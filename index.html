@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gentle Garden | 完美修复版</title>
+    <!-- 1. 引入 FontAwesome 图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 2. 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #F9F7F2;          
+            --primary: #A6A88F;           
+            --accent: #D9B5A8;            
+            --warm-grey: #B5AEA4;         
+            --blue-grey: #8FA1B3;         
+            --terra: #C29680;             
+            
+            --text-main: #5D5550;         
+            --text-sub: #8C8480;          
+            
+            --card-bg: #FFFFFF;
+            --shadow: 0 10px 30px -10px rgba(166, 168, 143, 0.2);
+            --transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                linear-gradient(135deg, rgba(212, 194, 174, 0.2) 0%, rgba(181, 174, 164, 0.2) 100%),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23A6A88F' fill-opacity='0.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden; 
+        }
+
+        .container { max-width: 800px; margin: 0 auto; padding-bottom: 50px; }
+
+        @keyframes float-in-entry {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .reveal { opacity: 0; animation: float-in-entry 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        
+        /* 延迟类 */
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+        .delay-400 { animation-delay: 0.4s; }
+        
+        header { text-align: center; margin-bottom: 20px; position: relative; }
+        h1 { font-family: 'Lora', serif; font-weight: 600; color: var(--text-main); font-size: 1.8rem; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 15px; }
+        .leaf-deco { width: 24px; height: 24px; fill: var(--primary); }
+
+        .dashboard { display: flex; flex-direction: column; align-items: center; margin-bottom: 10px; position: relative; }
+        .progress-container { position: relative; width: 150px; height: 150px; margin: 10px auto; }
+        .progress-ring { width: 100%; height: 100%; border-radius: 50%; background: conic-gradient(var(--primary) 0%, var(--warm-grey) 0%); display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow); transition: background 0.8s ease-out; }
+        .progress-inner { width: 82%; height: 82%; background-color: var(--bg-color); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 2; }
+        .level-label { font-size: 0.75rem; color: var(--text-sub); text-transform: uppercase; letter-spacing: 1px; }
+        .level-value { font-family: 'Lora', serif; font-size: 2.5rem; color: var(--primary); line-height: 1; font-weight: 700; }
+        .xp-sub { font-size: 0.7rem; color: var(--text-sub); margin-top: 5px; font-family: 'Nunito'; }
+
+        .points-bubble { position: absolute; top: 0; right: 10%; background-color: var(--accent); color: white; padding: 0.8rem 1.2rem; border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; display: flex; flex-direction: column; align-items: center; box-shadow: 0 4px 15px rgba(217, 181, 168, 0.4); animation: float 6s ease-in-out infinite; z-index: 5; }
+        .points-val { font-weight: 700; font-size: 1.2rem; font-family: 'Lora'; }
+        .points-lbl { font-size: 0.7rem; opacity: 0.9; }
+
+        .vacation-btn { background: transparent; border: 1px solid var(--primary); color: var(--primary); padding: 8px 20px; border-radius: 50px; margin-top: 15px; cursor: pointer; font-family: 'Nunito'; font-weight: 600; transition: all 0.3s; }
+        .vacation-btn:hover { background: var(--primary); color: white; }
+        body.vacation-mode { filter: grayscale(0.8); }
+
+        .quote-container { text-align: center; margin: 30px auto 40px; padding: 20px; max-width: 600px; border-top: 1px solid rgba(166, 168, 143, 0.3); border-bottom: 1px solid rgba(166, 168, 143, 0.3); min-height: 100px; display: flex; flex-direction: column; justify-content: center; }
+        .quote-main { font-family: 'Lora', serif; font-size: 1.3rem; color: var(--text-main); font-style: italic; margin-bottom: 8px; transition: opacity 0.5s; }
+        .quote-sub { font-family: 'Nunito', sans-serif; font-size: 0.9rem; color: var(--text-sub); letter-spacing: 0.5px; transition: opacity 0.5s; }
+
+        .section-title { font-family: 'Lora', serif; font-size: 1.1rem; margin: 30px 0 15px; color: var(--text-main); display: flex; align-items: center; gap: 10px; }
+        .section-title::before { content: ''; width: 4px; height: 18px; background: var(--primary); border-radius: 2px; }
+
+        .card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        @media (min-width: 600px) { .card-grid { grid-template-columns: repeat(3, 1fr); } }
+
+        .card { background: var(--card-bg); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; transition: var(--transition); box-shadow: 0 4px 10px rgba(0,0,0,0.03); border: 1px solid transparent; position: relative; overflow: hidden; }
+        .card:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: var(--primary); }
+        .card:active { transform: scale(0.98); }
+
+        /* 卡片风格类 */
+        .card.sage .card-icon { background: rgba(166, 168, 143, 0.2); color: var(--primary); }
+        .card.rose .card-icon { background: rgba(217, 181, 168, 0.2); color: var(--accent); }
+        .card.blue .card-icon { background: rgba(143, 161, 179, 0.2); color: var(--blue-grey); }
+        .card.terra .card-icon { background: rgba(194, 150, 128, 0.2); color: var(--terra); }
+        .card.fail { opacity: 0.8; background: #F5F5F5; }
+        .card.fail .card-icon { background: #ddd; color: #888; }
+        
+        .card-icon { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 12px; }
+        
+        /* 奖励卡片特殊颜色 */
+        .card.reward-pink .card-icon { background: #FFF0F5; color: #DB7093; }
+        .card.reward-blue .card-icon { background: #F0F8FF; color: #4682B4; }
+        .card.reward-yellow .card-icon { background: #FFFACD; color: #DAA520; }
+
+        .card.add-btn { 
+            padding: 0; 
+            border: 2px dashed #DCDCDC; 
+            background: transparent; 
+            box-shadow: none; 
+            opacity: 0.7; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 140px;
+        }
+        .card.add-btn:hover { 
+            border-color: var(--primary); 
+            opacity: 1; 
+            transform: translateY(-3px); 
+            background: rgba(255,255,255,0.4); 
+        }
+
+        .btn-split-action {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-sub);
+            font-size: 1.4rem; 
+        }
+        .btn-split-action:hover { background-color: rgba(166, 168, 143, 0.2); color: var(--text-main); }
+        .btn-split-action:first-child:hover { color: var(--primary); }
+        .btn-split-action:last-child:hover { color: #C29680; }
+        .btn-split-divider { width: 60%; height: 2px; background-color: #E0E0E0; border-radius: 2px; flex-shrink: 0; }
+
+        .card-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 5px; color: var(--text-main); }
+        .card-reward { font-size: 0.8rem; color: var(--text-sub); display: flex; align-items: center; gap: 4px; justify-content: center; }
+
+        .floater { position: fixed; pointer-events: none; font-weight: bold; font-family: 'Lora'; font-size: 1.2rem; animation: floatUp 1.2s ease-out forwards; z-index: 100; }
+        @keyframes floatUp { 0% { transform: translateY(0); opacity: 0; } 20% { transform: translateY(-10px); opacity: 1; } 100% { transform: translateY(-50px); opacity: 0; } }
+        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+        .log-container { margin-top: 40px; text-align: center; color: var(--text-sub); font-size: 0.8rem; }
+        .special-text { font-family: 'Quicksand', cursive; font-size: 1.2em; }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(93, 85, 80, 0.5); backdrop-filter: blur(4px);
+            z-index: 999; display: none; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal {
+            background: var(--bg-color); width: 90%; max-width: 400px;
+            padding: 25px; border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            transform: translateY(20px); transition: transform 0.3s;
+            font-family: 'Nunito', sans-serif;
+        }
+        .modal-overlay.active .modal { transform: translateY(0); }
+        .modal-header { font-family: 'Lora'; font-size: 1.2rem; font-weight: 600; margin-bottom: 20px; color: var(--text-main); text-align: center; }
+        .form-group { margin-bottom: 15px; }
+        .form-label { display: block; font-size: 0.9rem; margin-bottom: 5px; color: var(--text-sub); }
+        .modal-input {
+            width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd;
+            font-family: 'Nunito'; font-size: 1rem; color: var(--text-main);
+            background: #fff; outline: none; transition: border-color 0.2s;
+        }
+        .modal-input:focus { border-color: var(--primary); }
+        .modal-actions { display: flex; gap: 10px; margin-top: 25px; }
+        .btn-modal { flex: 1; padding: 10px; border-radius: 10px; border: none; cursor: pointer; font-weight: 600; font-family: 'Nunito'; }
+        .btn-cancel { background: #eee; color: var(--text-sub); }
+        .btn-save { background: var(--primary); color: white; }
+
+        /* 删除模式专用样式 */
+        .delete-overlay-btn {
+            position: absolute; top: -8px; right: -8px; width: 32px; height: 32px;
+            background: #ff6b6b; color: white; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.2); 
+            z-index: 20; cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .delete-overlay-btn:hover { transform: scale(1.1); background: #ff4c4c; }
+        .editing-mode .card:not(.add-btn) { cursor: default; }
+
+        /* 图标选择器网格样式 */
+        .icon-selection-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 5px;
+            background: #FAFAFA;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+
+        .icon-option-btn {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: #fff;
+            color: var(--text-sub);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .icon-option-btn:hover {
+            background: rgba(166, 168, 143, 0.1);
+            transform: scale(1.05);
+        }
+
+        .icon-option-btn.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 10px rgba(166, 168, 143, 0.4);
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <header class="reveal delay-100">
+        <h1>
+            <svg class="leaf-deco" viewBox="0 0 24 24"><path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z" /></svg>
+            Gentle Garden
+            <svg class="leaf-deco" viewBox="0 0 24 24" style="transform: scaleX(-1);"><path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z" /></svg>
+        </h1>
+
+        <div class="dashboard">
+            <div class="progress-container">
+                <div class="progress-ring" id="progressRing">
+                    <div class="progress-inner">
+                        <span class="level-label">Level</span>
+                        <span class="level-value" id="levelDisplay">1</span>
+                        <span class="xp-sub"><span id="xpDisplay">0</span> / <span id="nextLevelDisplay">100</span></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="points-bubble">
+                <span class="points-val" id="coinsDisplay">0</span>
+                <span class="points-lbl">Seeds</span>
+            </div>
+        </div>
+
+        <button onclick="toggleVacation()" class="vacation-btn" id="vacationBtn">
+            <i class="fas fa-umbrella-beach"></i> 开启周末休假
+        </button>
+    </header>
+
+    <!-- 语录区域 -->
+    <div class="quote-container reveal delay-200" id="quoteSection">
+        <div class="quote-main" id="quoteMain">“慢慢来，比较快”</div>
+        <div class="quote-sub" id="quoteSub">Take your time, it's faster.</div>
+    </div>
+
+    <!-- 1. 日常滋养 -->
+    <h2 class="section-title reveal delay-300">日常滋养 (<span class="special-text">Daily Care</span>)</h2>
+    <div class="card-grid" id="dailyGrid"></div>
+
+    <!-- 2. 突破自我 -->
+    <h2 class="section-title reveal delay-400">突破自我 (<span class="special-text">Breakthrough</span>)</h2>
+    <div class="card-grid" id="breakthroughGrid"></div>
+
+    <!-- 3. 奖励自己 -->
+    <h2 class="section-title reveal delay-400">奖励自己 (<span class="special-text">Rewards</span>)</h2>
+    <div class="card-grid" id="rewardGrid"></div>
+
+    <div class="log-container reveal delay-400" id="logContainer">记录将显示在这里...</div>
+    <div style="text-align:center; margin-top:30px;" class="reveal delay-400">
+        <span onclick="resetData()" style="color:#ccc; font-size:0.8rem; cursor:pointer;">重置所有数据</span>
+    </div>
+</div>
+
+<!-- 自定义模态框 -->
+<div class="modal-overlay" id="customModal">
+    <div class="modal">
+        <div class="modal-header" id="modalTitle">添加自定义事件</div>
+        
+        <div class="form-group">
+            <label class="form-label">选择图标</label>
+            <!-- 图标网格容器 -->
+            <div class="icon-selection-grid" id="iconGridContainer"></div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">事件名称</label>
+            <input type="text" class="modal-input" id="customName" placeholder="例如：阅读30分钟">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" id="valueLabel">获得积分</label>
+            <input type="number" class="modal-input" id="customValue" placeholder="00">
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn-modal btn-cancel" onclick="closeModal()">取消</button>
+            <button class="btn-modal btn-save" onclick="saveCustomEvent()">保存</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 语录池
+    const quotesPool = [
+        { main: "慢慢来，比较快", sub: "Take your time, it's faster." },
+        { main: "允许自己做个废物", sub: "It's okay to be useless sometimes." },
+        { main: "完成比完美更重要", sub: "Done is better than perfect." },
+        { main: "万物皆有裂痕，那是光照进来的地方", sub: "There is a crack in everything, that's how the light gets in." },
+        { main: "没有白走的路，每一步都算数", sub: "No step is wasted; everything counts." },
+        { main: "你不需要立刻变好，你只需要开始", sub: "You don't have to be great to start, but you have to start to be great." },
+        { main: "与其焦虑未来，不如专注脚下", sub: "Focus on the step in front of you, not the whole staircase." }
+    ];
+
+    function setRandomQuote() {
+        const randIndex = Math.floor(Math.random() * quotesPool.length);
+        const q = quotesPool[randIndex];
+        const mainEl = document.getElementById('quoteMain');
+        const subEl = document.getElementById('quoteSub');
+        mainEl.innerText = `“${q.main}”`;
+        subEl.innerText = q.sub;
+    }
+
+    // 音效
+    const coinSound = new Audio('reward.mp3');
+    const rewardSound = new Audio('fail.mp3');
+    coinSound.volume = 0.5;
+    rewardSound.volume = 0.5;
+
+    // 默认数据配置
+    const defaultData = {
+        daily: [
+            { name: "搞砸了", icon: "fa-face-frown-open", val: 5, style: "fail", desc: "接纳自己 +5 XP" },
+            { name: "写日记", icon: "fa-book", val: 2, style: "blue", desc: "+2 XP 2 Seeds" },
+            { name: "发Post", icon: "fa-mobile-screen", val: 3, style: "sage", desc: "+3 XP 3 Seeds" },
+            { name: "去健身", icon: "fa-dumbbell", val: 3, style: "terra", desc: "+3 XP 3 Seeds" }
+        ],
+        breakthrough: [
+            { name: "夸奖学生", icon: "fa-heart", val: 10, style: "rose", desc: "善意 +10 Seeds" },
+            { name: "录视频素材", icon: "fa-video", val: 5, style: "rose", desc: "行动 +5 Seeds" }
+        ],
+        rewards: [
+            { name: "糖果礼盒", icon: "fa-candy-cane", val: 80, style: "reward-pink", desc: "-80 Seeds" },
+            { name: "丹麦蜡烛", icon: "fa-fire", val: 80, style: "reward-blue", desc: "-80 Seeds" },
+            { name: "炫个汉堡", icon: "fa-burger", val: 20, style: "reward-yellow", desc: "-20 Seeds" }
+        ]
+    };
+
+    let data = {
+        level: 1,
+        xp: 0,
+        coins: 0,
+        maxXp: 100,
+        isVacation: false,
+        logs: [],
+        dailyList: [],
+        breakthroughList: [],
+        rewardList: []
+    };
+
+    function loadData() {
+        const saved = localStorage.getItem('creatorGameData_v2'); 
+        if (saved) {
+            data = { ...data, ...JSON.parse(saved) };
+            if(data.dailyList.length === 0) data.dailyList = [...defaultData.daily];
+            if(data.breakthroughList.length === 0) data.breakthroughList = [...defaultData.breakthrough];
+            if(data.rewardList.length === 0) data.rewardList = [...defaultData.rewards];
+        } else {
+            data.dailyList = [...defaultData.daily];
+            data.breakthroughList = [...defaultData.breakthrough];
+            data.rewardList = [...defaultData.rewards];
+        }
+        
+        updateUI();
+        renderAllGrids();
+        setRandomQuote();
+    }
+
+    function saveData() {
+        localStorage.setItem('creatorGameData_v2', JSON.stringify(data));
+        updateUI();
+    }
+
+    function addTask(xpGain, coinGain, name) {
+        if (data.isVacation) return;
+        try { coinSound.currentTime = 0; coinSound.play().catch(()=>{}); } catch(e){}
+
+        data.xp += parseInt(xpGain);
+        data.coins += parseInt(coinGain);
+        
+        if (data.xp >= data.maxXp) {
+            data.level++;
+            data.xp = data.xp - data.maxXp;
+            data.maxXp = Math.floor(data.maxXp * 1.2); 
+            alert(`🎉 Level Up! You are now Lv.${data.level}`);
+        }
+        addLog(`Grew: ${name}`);
+        showFloat(event.clientX, event.clientY, `+${coinGain}`, '#A6A88F');
+        saveData();
+    }
+
+    function spendCoins(cost, name) {
+        if (data.isVacation) return;
+        if (data.coins >= cost) {
+            try { rewardSound.currentTime = 0; rewardSound.play().catch(()=>{}); } catch(e){}
+            data.coins -= cost;
+            addLog(`Redeemed: ${name}`);
+            showFloat(event.clientX, event.clientY, `-${cost}`, '#D9B5A8');
+            saveData();
+        } else {
+            alert("Not enough seeds! 需要更多的种子才能兑换。");
+        }
+    }
+
+    function toggleVacation() {
+        data.isVacation = !data.isVacation;
+        if (!data.isVacation) {
+            data.coins += 5;
+            alert("Welcome back! +5 Seeds");
+        }
+        saveData();
+    }
+
+    function updateUI() {
+        document.getElementById('levelDisplay').innerText = data.level;
+        document.getElementById('coinsDisplay').innerText = Math.floor(data.coins);
+        document.getElementById('xpDisplay').innerText = Math.floor(data.xp);
+        document.getElementById('nextLevelDisplay').innerText = Math.floor(data.maxXp);
+
+        const percent = (data.xp / data.maxXp) * 100;
+        document.getElementById('progressRing').style.background = `conic-gradient(#A6A88F ${percent}%, #B5AEA4 ${percent}%)`;
+
+        const btn = document.getElementById('vacationBtn');
+        if (data.isVacation) {
+            document.body.classList.add('vacation-mode');
+            btn.innerHTML = '<i class="fas fa-battery-full"></i> 结束休假';
+        } else {
+            document.body.classList.remove('vacation-mode');
+            btn.innerHTML = '<i class="fas fa-umbrella-beach"></i> 开启周末休假';
+        }
+        
+        const logHtml = data.logs.slice().reverse().slice(0, 3).map(l => `<div>${l}</div>`).join('');
+        document.getElementById('logContainer').innerHTML = logHtml;
+    }
+
+    function showFloat(x, y, text, color) {
+        const el = document.createElement('div');
+        el.className = 'floater';
+        el.innerText = text;
+        el.style.left = (x - 20) + 'px';
+        el.style.top = (y - 40) + 'px';
+        el.style.color = color;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1200);
+    }
+
+    function addLog(msg) {
+        const time = new Date().toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'});
+        data.logs.push(`${time} ${msg}`);
+        if(data.logs.length > 10) data.logs.shift();
+    }
+
+    function resetData() {
+        if(confirm("确定要重置所有数据吗？等级将归零。")) {
+            localStorage.removeItem('creatorGameData_v2');
+            location.reload();
+        }
+    }
+
+    // 渲染逻辑
+    function renderAllGrids() {
+        renderGrid('dailyGrid', data.dailyList, 'daily');
+        renderGrid('breakthroughGrid', data.breakthroughList, 'breakthrough');
+        renderGrid('rewardGrid', data.rewardList, 'reward');
+    }
+
+    function renderGrid(gridId, list, type) {
+        const grid = document.getElementById(gridId);
+        grid.innerHTML = ''; 
+
+        list.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = `card task-card ${item.style} reveal`; 
+            
+            let clickAttr = '';
+            if (type === 'reward') {
+                clickAttr = `spendCoins(${item.val}, '${item.name}')`;
+            } else {
+                clickAttr = `addTask(${item.val}, ${item.val}, '${item.name}')`;
+            }
+            div.setAttribute('onclick', clickAttr);
+            
+            div.dataset.type = type;
+            div.dataset.index = index;
+
+            div.innerHTML = `
+                <div class="card-icon"><i class="fas ${item.icon}"></i></div>
+                <div class="card-title">${item.name}</div>
+                <div class="card-reward">${item.desc}</div>
+            `;
+            grid.appendChild(div);
+        });
+
+        const addBtn = document.createElement('div');
+        addBtn.className = 'card add-btn reveal';
+        addBtn.innerHTML = `
+            <div class="btn-split-action" onclick="openModal('${type}')">
+                <i class="fas fa-plus"></i>
+            </div>
+            <div class="btn-split-divider"></div>
+            <div class="btn-split-action" onclick="enterEditMode()">
+                <i class="fas fa-minus"></i>
+            </div>
+        `;
+        grid.appendChild(addBtn);
+    }
+
+    // 删除模式逻辑
+    function enterEditMode() {
+        document.removeEventListener('click', exitEditMode);
+
+        const allCards = document.querySelectorAll('.task-card');
+        if (allCards.length === 0) return;
+
+        const hint = document.createElement('div');
+        hint.id = 'editModeHint';
+        hint.style.cssText = "position:fixed; top:20px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.7); color:white; padding:10px 20px; border-radius:30px; z-index:2000; pointer-events:none;";
+        hint.innerText = "点击红色图标删除卡片，点击空白处退出";
+        document.body.appendChild(hint);
+
+        document.body.classList.add('editing-mode');
+
+        allCards.forEach(card => {
+            card.removeAttribute('onclick');
+
+            const badge = document.createElement('div');
+            badge.className = 'delete-overlay-btn';
+            badge.innerHTML = '<i class="fas fa-trash"></i>';
+            
+            badge.onclick = (e) => {
+                e.stopPropagation(); 
+                const type = card.dataset.type;
+                const index = parseInt(card.dataset.index);
+                deleteItem(type, index);
+            };
+
+            card.appendChild(badge);
+        });
+
+        setTimeout(() => {
+            document.addEventListener('click', exitEditMode);
+        }, 100);
+    }
+
+    function deleteItem(type, index) {
+        if(confirm("确定删除这张卡片吗？")) {
+            if(type === 'daily') data.dailyList.splice(index, 1);
+            else if(type === 'breakthrough') data.breakthroughList.splice(index, 1);
+            else if(type === 'reward') data.rewardList.splice(index, 1);
+            
+            saveData();
+            exitEditMode(); 
+        }
+    }
+
+    function exitEditMode() {
+        const hint = document.getElementById('editModeHint');
+        if(hint) hint.remove();
+        document.body.classList.remove('editing-mode');
+        renderAllGrids();
+        document.removeEventListener('click', exitEditMode);
+    }
+
+    // ============================================
+    // 图标配置与模态框逻辑
+    // ============================================
+
+    // 在这里配置你想要的图标，直接写 FontAwesome 类名即可
+    const iconOptions = [
+        'fa-star', 'fa-heart', 'fa-book', 'fa-pen', 
+        'fa-laptop', 'fa-music', 'fa-dumbbell', 'fa-spa', 
+        'fa-bed', 'fa-coffee', 'fa-burger', 'fa-apple-alt', 
+        'fa-video', 'fa-gamepad', 'fa-film', 'fa-gift', 
+        'fa-cat', 'fa-seedling', 'fa-car', 'fa-bicycle',
+        'fa-plane', 'fa-camera', 'fa-umbrella', 'fa-ghost',
+        'fa-briefcase', 'fa-mug-hot', 'fa-tree', 'fa-check'
+    ];
+
+    let currentCategory = '';
+    let selectedIcon = 'fa-star';
+
+    function openModal(category) {
+        currentCategory = category;
+        const modal = document.getElementById('customModal');
+        const title = document.getElementById('modalTitle');
+        const valLabel = document.getElementById('valueLabel');
+        const gridContainer = document.getElementById('iconGridContainer');
+
+        document.getElementById('customName').value = '';
+        document.getElementById('customValue').value = '';
+
+        if (category === 'reward') {
+            title.innerText = "添加自定义奖励";
+            valLabel.innerText = "消耗积分 (Seeds)";
+        } else {
+            title.innerText = "添加自定义事件";
+            valLabel.innerText = "获得积分 (XP & Seeds)";
+        }
+
+        // 渲染图标网格
+        gridContainer.innerHTML = '';
+        selectedIcon = iconOptions[0];
+
+        iconOptions.forEach(iconName => {
+            const btn = document.createElement('div');
+            btn.className = 'icon-option-btn';
+            if (iconName === selectedIcon) btn.classList.add('selected');
+            
+            btn.innerHTML = `<i class="fas ${iconName}"></i>`;
+            
+            btn.onclick = () => {
+                document.querySelectorAll('.icon-option-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                selectedIcon = iconName;
+            };
+
+            gridContainer.appendChild(btn);
+        });
+
+        modal.classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('customModal').classList.remove('active');
+    }
+
+    function saveCustomEvent() {
+        const name = document.getElementById('customName').value;
+        const val = parseInt(document.getElementById('customValue').value);
+        if (!name || isNaN(val)) {
+            alert("请填写完整信息");
+            return;
+        }
+
+        let newEvent = { name: name, icon: selectedIcon, val: val };
+
+        if (currentCategory === 'daily') {
+            newEvent.style = 'blue';
+            newEvent.desc = `+${val} XP ${val} Seeds`;
+            data.dailyList.push(newEvent);
+        } else if (currentCategory === 'breakthrough') {
+            newEvent.style = 'rose';
+            newEvent.desc = `行动 +${val} Seeds`;
+            data.breakthroughList.push(newEvent);
+        } else if (currentCategory === 'reward') {
+            newEvent.style = 'reward-yellow';
+            newEvent.desc = `-${val} Seeds`;
+            data.rewardList.push(newEvent);
+        }
+
+        saveData();
+        renderAllGrids();
+        closeModal();
+    }
+
+    document.getElementById('customModal').addEventListener('click', (e) => {
+        if (e.target.id === 'customModal') closeModal();
+    });
+
+    loadData();
+
+</script>
+</body>
+</html>
